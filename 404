@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found — Highruler</title>
+<style>body{font-family:system-ui,sans-serif;background:#141214;color:#eef2f5;display:grid;place-items:center;min-height:100vh;margin:0;text-align:center;padding:20px}a{color:#00aeef}</style>
+</head><body><div><h1>Page not found</h1><p>That page doesn’t exist.</p><p><a href="/">Back to Highruler</a> · <a href="/shop">Shop</a></p></div></body></html>
