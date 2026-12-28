@@ -120,6 +120,7 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
   <button class="btn o sm" id="themeBtn" type="button">Dark mode</button>
   <span class="live" id="live" role="status" style="display:none"><span class="dot"></span><span id="livetxt">Offline</span></span>
   <span class="navbtns">
+    <a class="btn o sm" href="https://www.twitch.tv/highruler" target="_blank" rel="noopener">Twitch</a>
     <a class="btn o sm" href="https://www.twitch.tv/highruleralwayson" target="_blank" rel="noopener">Always On</a>
     <a class="btn o sm" href="https://www.kick.com/highruler" target="_blank" rel="noopener">Kick</a>
     <a class="btn o sm" href="https://discord.gg/VUFVNcmeha" target="_blank" rel="noopener">Discord</a>
@@ -135,10 +136,11 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
   <div class="frame"><iframe id="player" title="Twitch stream" allowfullscreen></iframe></div>
   <div class="frame"><iframe id="chatf" title="Twitch chat"></iframe></div>
 </div>
+<p class="sub" id="chanNote" role="status" style="margin:10px 0 0;font-size:.8rem"></p>
 <div class="card pat" style="margin:14px 0 0;padding:12px 16px"><span style="font-size:.88rem">Enjoying the stream? Subscribe on Twitch to support the channel and get your sub badge and emotes.</span><a class="btn" id="subBtn3" href="https://www.twitch.tv/subs/highruler" target="_blank" rel="noopener">Subscribe</a></div>
 <div class="links">
   <a class="btn o" id="twLink" href="https://www.twitch.tv/Highruler" target="_blank" rel="noopener">Open on Twitch</a>
-  <a class="btn o" href="https://www.twitch.tv/popout/highruler/chat?popout=" target="_blank" rel="noopener">Pop-out chat</a>
+  <a class="btn o" id="popLink" href="https://www.twitch.tv/popout/highruler/chat?popout=" target="_blank" rel="noopener">Pop-out chat</a>
 </div>
 
 <section id="schedule">
@@ -194,11 +196,6 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
     $('live').classList.toggle('on',!!c.live);$('livetxt').textContent=c.live?'Live now':'Offline';
     $('vt').textContent=c.title;$('vn').textContent=c.note;
     var tw=encodeURIComponent((c.tw||'highruler').replace(/[^\w]/g,''));
-    var pu='https://player.twitch.tv/?channel='+tw+'&parent='+parent+'&muted=true';
-    var cu='https://www.twitch.tv/embed/'+tw+'/chat?parent='+parent+'&darkpopout';
-    if($('player').getAttribute('src')!==pu)$('player').src=pu;
-    if($('chatf').getAttribute('src')!==cu)$('chatf').src=cu;
-    $('twLink').href='https://www.twitch.tv/'+tw;
     ['subBtn3'].forEach(function(i){$(i).href='https://www.twitch.tv/subs/'+tw;});
     $('shopBtn').href=safe(c.shop);
     var g=$('shopGrid');g.innerHTML='';
@@ -222,18 +219,28 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
     else{yb.innerHTML='';var d=document.createElement('div');d.className='card';d.innerHTML='<h3>Videos</h3><p></p><p style="margin-top:12px"><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/@Highruler">Watch on YouTube</a></p>';d.children[1].textContent='Your latest uploads will play here once the YouTube channel ID is set in Creator controls.';yb.appendChild(d);}
     return c;
   }
+  var MAIN='highruler',AON='highruleralwayson',curChan='';
+  function setChan(name){
+    if(name===curChan)return;curChan=name;
+    $('player').src='https://player.twitch.tv/?channel='+name+'&parent='+parent+'&muted=true';
+    $('chatf').src='https://www.twitch.tv/embed/'+name+'/chat?parent='+parent+'&darkpopout';
+    $('twLink').href='https://www.twitch.tv/'+name;
+    $('popLink').href='https://www.twitch.tv/popout/'+name+'/chat?popout=';
+    $('chanNote').textContent=name===MAIN?'Showing the live stream from Highruler.':'Highruler is offline, so this is the Always On channel. The main stream returns here when I go live.';
+  }
+  setTimeout(function(){if(!curChan)setChan(MAIN);},3000);
   var cur=render();
   (function(){
     var live=$('live'),txt=$('livetxt');
-    function show(on){live.style.display='';live.classList.toggle('on',on);txt.textContent=on?'Live now':'Offline';}
+    function show(on){setChan(on?MAIN:AON);live.style.display='';live.classList.toggle('on',on);txt.textContent=on?'Live now':'Offline';}
     function chk(){
       fetch('https://decapi.me/twitch/uptime/'+encodeURIComponent((cur&&cur.tw)||'highruler'))
         .then(function(r){if(!r.ok)throw 0;return r.text();})
         .then(function(t){t=String(t).trim();
           if(/is offline/i.test(t))show(false);
           else if(/\b\d+\s+(second|minute|hour|day|week)s?\b/i.test(t))show(true);
-          else live.style.display='none';})
-        .catch(function(){live.style.display='none';});
+          else{live.style.display='none';if(!curChan)setChan(MAIN);}})
+        .catch(function(){live.style.display='none';if(!curChan)setChan(MAIN);});
     }
     chk();setInterval(chk,60000);
   })();
