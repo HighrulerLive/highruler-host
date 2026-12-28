@@ -81,8 +81,9 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
 </div>
 
 <section id="schedule">
-  <h2 class="s">Schedule</h2><p class="sub">Times shown in Eastern.</p>
-  <div class="wx"><table class="sched" id="schedBody"></table></div>
+  <h2 class="s">Schedule</h2><p class="sub" id="schedSub">Synced live from Google Calendar. Times shown in Eastern.</p>
+  <div class="frame" style="background:#fff"><iframe title="Stream schedule" loading="lazy" style="height:620px" src="https://calendar.google.com/calendar/embed?src=365a91a2412892f4ef40543ff63f25461cc999cdf219634d1e86e4429f5b966e%40group.calendar.google.com&mode=WEEK&ctz=America%2FToronto&showTitle=0&showPrint=0&showTabs=0&showCalendars=0&showTz=0&showNav=1"></iframe></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--mute);font-size:.8rem">Text version</summary><div class="wx" style="margin-top:10px"><table class="sched" id="schedBody"></table></div></details>
 </section>
 
 <section id="videos">
@@ -146,12 +147,30 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
     ['navPat','patBtn'].forEach(function(i){$(i).href=safe(c.pat);});
     $('shopBtn').href=safe(c.shop);
     var sb=$('schedBody');sb.innerHTML='';
-    lines(c.sched).forEach(function(r){var tr=document.createElement('tr');[0,1,2].forEach(function(i){var td=document.createElement('td');td.textContent=r[i]||'';tr.appendChild(td);});sb.appendChild(tr);});
+    var GCAL_ID='',GCAL_KEY='';
+    function rows(rs){sb.innerHTML='';rs.forEach(function(r){var tr=document.createElement('tr');[0,1,2].forEach(function(i){var td=document.createElement('td');td.textContent=r[i]||'';tr.appendChild(td);});sb.appendChild(tr);});}
+    if(window._cal)rows(window._cal);else rows(lines(c.sched));
+    if(GCAL_ID&&GCAL_KEY&&!window._calReq){window._calReq=1;
+      fetch('https://www.googleapis.com/calendar/v3/calendars/'+encodeURIComponent(GCAL_ID)+'/events?singleEvents=true&orderBy=startTime&maxResults=10&timeMin='+encodeURIComponent(new Date().toISOString())+'&key='+encodeURIComponent(GCAL_KEY))
+      .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+        var rs=(j.items||[]).filter(function(e){return e.start;}).map(function(e){var s=e.start.dateTime?new Date(e.start.dateTime):new Date(e.start.date+'T00:00:00');var en=e.end&&e.end.dateTime?new Date(e.end.dateTime):null;
+          return [s.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'}),e.start.dateTime?s.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(en?' - '+en.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',timeZoneName:'short'}):''):'All day',e.summary||''];});
+        if(rs.length){window._cal=rs;rows(rs);$('schedSub').textContent='Upcoming streams, shown in your local time.';}}).catch(function(){});}
     var g=$('shopGrid');g.innerHTML='';
     var it=lines(c.items);
     if(!it.length){var e=document.createElement('div');e.className='card';e.innerHTML='<h3>Merch</h3><p></p>';e.lastChild.textContent='Featured products show here once you add them in Creator controls.';g.appendChild(e);}
     it.forEach(function(r){var a=document.createElement('a');a.className='card shopc';a.target='_blank';a.rel='noopener';a.href=safe(r[2]);
       var h=document.createElement('h3');h.textContent=r[0];var p=document.createElement('span');p.className='price';p.textContent=r[1]||'';a.appendChild(h);a.appendChild(p);g.appendChild(a);});
+    var base=safe(c.shop).replace(/\/+$/,'');
+    function paint(ps){g.innerHTML='';ps.forEach(function(p){var a=document.createElement('a');a.className='card shopc';a.target='_blank';a.rel='noopener';a.href=base+p.url;
+      if(p.image){var im=document.createElement('img');im.src=p.image;im.alt=p.title;im.loading='lazy';im.style.cssText='width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px';a.appendChild(im);}
+      var h=document.createElement('h3');h.textContent=String(p.title).replace(/&amp;/g,'&');var pr=document.createElement('span');pr.className='price';
+      var cur=p.variants&&p.variants[0]&&p.variants[0].price&&p.variants[0].price.currency_iso||'USD';pr.textContent='$'+p.price+' '+cur;a.appendChild(h);a.appendChild(pr);g.appendChild(a);});}
+    if(window._ps&&window._psBase===base)paint(window._ps);
+    else if(base!=='#'&&window._psBase!==base){window._psBase=base;
+      fetch(base+'/collections/all.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+        var ps=(j.products||[]).filter(function(p){return p.available!==false;}).slice(0,12);
+        if(ps.length){window._ps=ps;paint(ps);}}).catch(function(){});}
     var yb=$('ytBox');
     if(c.yt&&/^UC[\w-]{20,}$/.test(c.yt)){var src='https://www.youtube-nocookie.com/embed/videoseries?list=UU'+c.yt.slice(2);
       if(!yb.firstChild||yb.firstChild.getAttribute('src')!==src){yb.innerHTML='';var f=document.createElement('iframe');f.className='yt';f.src=src;f.title='YouTube uploads';f.allowFullscreen=true;f.style.border='0';yb.appendChild(f);}}
