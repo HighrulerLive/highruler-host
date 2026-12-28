@@ -96,6 +96,18 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
   .btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   nav a.l{padding:10px 4px}
 }
+/* Phone header: row 1 = logo + live status, row 2 = links + theme, rows 3-4 = neat grid of buttons */
+@media (max-width:700px){
+  nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+  nav .sp{display:none}
+  .brand{order:1}
+  .live{order:2;margin-left:auto;font-size:.68rem;letter-spacing:.08em}
+  nav a.l{order:3;font-size:.68rem;letter-spacing:.06em;padding:8px 2px}
+  #themeBtn{order:4;margin-left:auto}
+  .navbtns{order:5;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-basis:100%;width:100%;margin-top:6px}
+  .navbtns .btn{padding:0 2px;min-height:38px;font-size:.62rem;letter-spacing:.02em;text-align:center}
+  .btn.sm{min-height:36px}
+}
 </style>
 </head>
 <body>
