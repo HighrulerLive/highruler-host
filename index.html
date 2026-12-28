@@ -9,7 +9,9 @@
 <meta name="description" content="Highruler: sim racing streams, league nights, gear reviews and merch.">
 <meta property="og:title" content="Highruler — Sim Racing">
 <meta property="og:description" content="Watch live, see the schedule, catch the latest videos and shop merch.">
-<meta property="og:image" content="https://highrulerlive.github.io/highruler-host/logo.png">
+<meta property="og:image" content="https://highruler.live/logo.png">
+<meta property="og:url" content="https://highruler.live/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#141214">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -220,10 +222,11 @@ footer{margin-top:70px;border-top:1px solid var(--line);padding:24px 0 40px;colo
     return c;
   }
   var MAIN='highruler',AON='highruleralwayson',curChan='';
+  var PAR=['highruler.live','www.highruler.live',parent].filter(function(p,i,a){return p&&a.indexOf(p)===i;}).map(function(p){return '&parent='+encodeURIComponent(p);}).join('');
   function setChan(name){
     if(name===curChan)return;curChan=name;
-    $('player').src='https://player.twitch.tv/?channel='+name+'&parent='+parent+'&muted=true';
-    $('chatf').src='https://www.twitch.tv/embed/'+name+'/chat?parent='+parent+'&darkpopout';
+    $('player').src='https://player.twitch.tv/?channel='+name+PAR+'&muted=true';
+    $('chatf').src='https://www.twitch.tv/embed/'+name+'/chat?'+PAR.slice(1)+'&darkpopout';
     $('twLink').href='https://www.twitch.tv/'+name;
     $('popLink').href='https://www.twitch.tv/popout/'+name+'/chat?popout=';
     $('chanNote').textContent=name===MAIN?'Showing the live stream from Highruler.':'Highruler is offline, so this is the Always On channel. The main stream returns here when I go live.';
